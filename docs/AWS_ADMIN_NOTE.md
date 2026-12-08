@@ -47,6 +47,7 @@ The `RoleArn` (it looks like `arn:aws:iam::<account id>:role/SkillOpsGitHubDeplo
 |---|---|---|
 | `GitHubRepository` | `brrikcy/skillOps` | the repository has moved. Write it exactly as GitHub shows it: **capital letters count**. |
 | `GitHubEnvironment` | `production` | you want another environment name (it must match the one set in GitHub). |
+| `GitHubSubjectWithIds` | `repo:brrikcy@88139941/skillOps@1470347391:environment:production` | GitHub sends the subject with numeric owner and repository IDs for this repository, so the role trusts this form as well as the plain one. Do not remove it. |
 | `CreateOidcProvider` | `true` | the account already has the GitHub provider: use `false`. |
 | `PolicyArn` | `AdministratorAccess` | you want a narrower policy. |
 

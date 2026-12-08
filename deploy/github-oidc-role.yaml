@@ -8,6 +8,13 @@ Parameters:
     Type: String
     Default: brrikcy/skillOps
     Description: owner/name of the repository, written exactly as GitHub shows it (capital letters count).
+  GitHubSubjectWithIds:
+    Type: String
+    Default: repo:brrikcy@88139941/skillOps@1470347391:environment:production
+    Description: >
+      The same repository and environment in GitHub's newer subject form, which includes the numeric owner and
+      repository IDs. GitHub now sends this form for this repository (seen in the workflow's diagnostic output),
+      so the role trusts both forms. Still limited to the one repository and the one environment.
   GitHubEnvironment:
     Type: String
     Default: production
@@ -57,7 +64,9 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:environment:${GitHubEnvironment}
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubRepository}:environment:${GitHubEnvironment}
+                  - !Ref GitHubSubjectWithIds
 
 Outputs:
   RoleArn:

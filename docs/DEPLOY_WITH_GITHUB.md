@@ -65,7 +65,7 @@ Every push to `main` deploys by itself (approve the run if you added reviewers).
 
 | What you see | Usually means |
 |---|---|
-| "Not authorized to perform sts:AssumeRoleWithWebIdentity" | The role's trust does not match: check the repository name (**capital letters count**: `brrikcy/skillOps`), that the environment is exactly `production`, and that `AWS_DEPLOY_ROLE_ARN` is right. |
+| "Not authorized to perform sts:AssumeRoleWithWebIdentity" | The role's trust does not match what GitHub sends. The step "Show the identity GitHub presents to AWS" prints the exact `sub`; the role must trust it. For this repository it is `repo:brrikcy@88139941/skillOps@1470347391:environment:production` (with numeric IDs), which the role template now allows. Also check that the environment is exactly `production` and that `AWS_DEPLOY_ROLE_ARN` is right. |
 | "Set the variable ..." | A required variable from section 2 is missing. |
 | The tests fail | Nothing is deployed. Open the failed step and send me the log. The tests were written on Windows, so a small difference on Linux is possible the first time. |
 | "exec format error" while building | The arm64 emulation step did not run: re-run; if it repeats, send me the log. |
