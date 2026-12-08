@@ -1,8 +1,9 @@
 # Deploys SkillOps to AWS from GitHub, with no AWS keys stored anywhere.
 #
-# It never runs by itself. Someone presses "Run workflow" in the Actions tab, types "deploy" to confirm, and (if the
-# "production" environment asks for approval) a reviewer approves. AWS trusts only this repository's "production"
-# environment, through the role set up with deploy/github-oidc-role.yaml (see docs/AWS_ADMIN_NOTE.md).
+# It runs by itself on every push to main, after the tests pass (changes to documentation files alone are skipped).
+# It can also be started by hand: Actions > Deploy to AWS > Run workflow, typing "deploy" to confirm. If the
+# "production" environment has required reviewers, a reviewer approves each run. AWS trusts only this repository's
+# "production" environment, through the role set up with deploy/github-oidc-role.yaml (see docs/AWS_ADMIN_NOTE.md).
 #
 # Settings it reads (GitHub: Settings > Secrets and variables > Actions > Variables; none of them is secret):
 #   AWS_DEPLOY_ROLE_ARN   the role the AWS administrator created (required)
@@ -15,6 +16,11 @@
 name: Deploy to AWS
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
     inputs:
       confirm:
@@ -40,7 +46,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Confirm
-        if: ${{ inputs.confirm != 'deploy' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm != 'deploy' }}
         run: |
           echo 'Nothing deployed: the confirmation was not "deploy".'
           exit 1

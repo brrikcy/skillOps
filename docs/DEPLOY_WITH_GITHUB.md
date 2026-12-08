@@ -1,11 +1,14 @@
 # Deploy SkillOps from GitHub (no AWS sign-in on your laptop)
 
 For when you can push to GitHub but cannot sign in to AWS. An AWS administrator does one set-up step; after that you
-deploy and update by pressing a button. The workflow is `.github/workflows/deploy.yml`. It never runs by itself.
+deploy and update by pushing to `main`. The workflow is `.github/workflows/deploy.yml`.
 
 ```
- you press "Run workflow"  ->  GitHub runs the tests  ->  GitHub signs in to AWS as a role (no keys)  ->  builds  ->  deploys
+ you push to main  ->  GitHub runs the tests  ->  GitHub signs in to AWS as a role (no keys)  ->  builds  ->  deploys
 ```
+
+If the tests fail, nothing is deployed. A push that changes only `.md` files or the `docs` folder does not deploy.
+The same workflow can still be started by hand (section 3).
 
 ## 1. Ask your AWS administrator (once)
 
@@ -31,7 +34,8 @@ Send them [AWS_ADMIN_NOTE.md](AWS_ADMIN_NOTE.md). They create one role from `dep
 
 ## 3. Deploy
 
-**Actions → Deploy to AWS → Run workflow**, type `deploy`, press the green button (approve it if you added reviewers).
+Every push to `main` deploys by itself (approve the run if you added reviewers). To deploy without a new commit:
+**Actions → Deploy to AWS → Run workflow**, type `deploy`, press the green button.
 
 - *Run the tests* takes about 10 minutes.
 - *Build and deploy* takes 10–20 minutes the first time (CloudFront is the slow part).
@@ -49,11 +53,12 @@ Send them [AWS_ADMIN_NOTE.md](AWS_ADMIN_NOTE.md). They create one role from `dep
 
 ## 5. Updating, a custom address, going back
 
-- **Update:** commit, push to `main`, then run the workflow again. Nothing is lost; only changed parts are updated.
+- **Update:** commit and push to `main`; the deploy starts by itself. Nothing is lost; only changed parts are updated.
+  Several pushes in a row are queued, and only the newest waiting one runs after the current deploy finishes.
 - **Custom address** (for example `skillops.robomy.in`): the administrator requests a certificate in **US East
   (N. Virginia)** (a CloudFront rule) and sends you its ARN. Set `WEB_DOMAIN_NAME` and `WEB_CERTIFICATE_ARN`, run the
   workflow, then add a CNAME at your DNS provider pointing to the `CloudFrontDomain` value in the summary.
-- **Go back to an earlier version:** revert the commit on `main` and run the workflow again. Data is kept; the app's
+- **Go back to an earlier version:** revert the commit on `main` and push; it deploys by itself. Data is kept; the app's
   data and its code are deployed separately.
 
 ## 6. If a run fails
