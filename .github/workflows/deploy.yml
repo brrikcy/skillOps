@@ -82,20 +82,21 @@ jobs:
         uses: docker/setup-qemu-action@v3
         with:
           platforms: arm64
+      - name: Check the settings
+        env:
+          ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          EMAIL: ${{ vars.SUPERADMIN_EMAIL }}
+        run: |
+          test -n "$ROLE"  || { echo "::error::Set the variable AWS_DEPLOY_ROLE_ARN (Settings > Secrets and variables > Actions > Variables)."; exit 1; }
+          test -n "$EMAIL" || { echo "::error::Set the variable SUPERADMIN_EMAIL (Settings > Secrets and variables > Actions > Variables)."; exit 1; }
       - name: Sign in to AWS (no stored keys)
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
           role-session-name: skillops-github-deploy
-      - name: Check the settings
-        env:
-          ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-          EMAIL: ${{ vars.SUPERADMIN_EMAIL }}
-        run: |
-          test -n "$ROLE"  || { echo "Set the variable AWS_DEPLOY_ROLE_ARN."; exit 1; }
-          test -n "$EMAIL" || { echo "Set the variable SUPERADMIN_EMAIL."; exit 1; }
-          aws sts get-caller-identity --query Arn --output text
+      - name: Show who is signed in
+        run: aws sts get-caller-identity --query Arn --output text
       - name: Build
         run: sam build --use-container
       - name: Deploy
