@@ -69,7 +69,7 @@ def test_the_publisher_ships_the_stylesheet_as_written_if_optimising_fails(monke
 def test_every_parameter_the_workflow_passes_exists_in_the_template():
     workflow = _text(".github", "workflows", "deploy.yml")
     template = _text("template.yaml")
-    passed = re.findall(r'"([A-Za-z]+)=', workflow)
+    passed = re.findall(r"^\s+add ([A-Za-z]+) ", workflow, re.M)
     assert passed and all(re.search(rf"^  {name}:$", template, re.M) for name in passed)
     parsed = yaml.safe_load(workflow)
     assert list(parsed["jobs"]) == ["check", "deploy"] and parsed["jobs"]["deploy"]["environment"] == "production"

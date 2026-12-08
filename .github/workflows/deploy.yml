@@ -121,6 +121,22 @@ jobs:
           WEB_DOMAIN_NAME: ${{ vars.WEB_DOMAIN_NAME }}
           WEB_CERTIFICATE_ARN: ${{ vars.WEB_CERTIFICATE_ARN }}
         run: |
+          # sam deploy refuses a parameter with an empty value, and cuts a value at its first space unless the value
+          # is in double quotes. So: leave empty ones out (the template's default for each of them is empty) and quote
+          # the rest.
+          params=()
+          add() { if [ -n "$2" ]; then params+=("$1=\"$2\""); fi; }
+          add PlatformName "SkillOps"
+          add LiveDataName "Live Data Simulator"
+          add SuperadminEmail "$SUPERADMIN_EMAIL"
+          add SuperadminName "$SUPERADMIN_NAME"
+          add AlarmEmail "$ALARM_EMAIL"
+          add SupportEmail "$SUPPORT_EMAIL"
+          add MonthlyBudgetUSD "$MONTHLY_BUDGET_USD"
+          add SessionHours "12"
+          add WebDomainName "$WEB_DOMAIN_NAME"
+          add WebCertificateArn "$WEB_CERTIFICATE_ARN"
+          printf 'Parameter: %s\n' "${params[@]}"
           sam deploy \
             --stack-name "$STACK_NAME" \
             --region "$AWS_REGION" \
@@ -128,17 +144,7 @@ jobs:
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset \
-            --parameter-overrides \
-              "PlatformName=SkillOps" \
-              "LiveDataName=Live Data Simulator" \
-              "SuperadminEmail=$SUPERADMIN_EMAIL" \
-              "SuperadminName=$SUPERADMIN_NAME" \
-              "AlarmEmail=$ALARM_EMAIL" \
-              "SupportEmail=$SUPPORT_EMAIL" \
-              "MonthlyBudgetUSD=$MONTHLY_BUDGET_USD" \
-              "SessionHours=12" \
-              "WebDomainName=$WEB_DOMAIN_NAME" \
-              "WebCertificateArn=$WEB_CERTIFICATE_ARN"
+            --parameter-overrides "${params[@]}"
       - name: Show the address
         run: |
           {
