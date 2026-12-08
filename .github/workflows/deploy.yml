@@ -5,6 +5,8 @@
 # "production" environment has required reviewers, a reviewer approves each run. AWS trusts only this repository's
 # "production" environment, through the role set up with deploy/github-oidc-role.yaml (see docs/AWS_ADMIN_NOTE.md).
 #
+# It updates the live stack "skillops" in ap-south-1 in place (checked against the live account on 2026-12-08).
+#
 # Settings it reads (GitHub: Settings > Secrets and variables > Actions > Variables; none of them is secret):
 #   AWS_DEPLOY_ROLE_ARN   the role the AWS administrator created (required)
 #   SUPERADMIN_EMAIL      the first Supervisor; AWS emails this address a temporary password (required)
