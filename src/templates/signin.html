@@ -2,7 +2,6 @@
 {% block content %}
 <h1>Sign in</h1>
 <p class="muted small">Staff sign-in for trainers and the supervisor.</p>
-<div class="flash warn" id="pipeline-test">PIPELINE TEST: this line was deployed automatically from GitHub.</div>
 {% if pending %}<div class="flash warn">Your sign-in ended while you were saving something. Sign in again; what you typed is kept.</div>{% endif %}
 <form method="post" action="/signin">
   <input type="hidden" name="next" value="{{ next }}"><input type="hidden" name="pending" value="{{ pending }}">
